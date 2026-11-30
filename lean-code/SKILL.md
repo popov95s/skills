@@ -192,7 +192,10 @@ shapes) drifts into the same seven smells.
    it; a tagged union; or one codec per id family that builds the value and reads it back as
    a typed result (stored text unchanged, with a round-trip property test, decoding old
    stored shapes and writing the new one). A key with parts is a nested map or a record, not
-   a joined string. Detection by name happens in that codec only.
+   a joined string. Detection by name happens in that codec only. A codec is one shared
+   module per id family, with a round-trip test. A `startsWith`, `split` or regex in
+   feature code is never a codec, even if it is wrapped in a named function. If we wrote the
+   value, store the typed field next to it and read that instead.
 
    **No logic on text matching.** Never decide behaviour by matching text: no regex, no
    `includes`, `startsWith` or `===` on free text, no trimmed or case-folded compare, no edit
@@ -206,6 +209,42 @@ shapes) drifts into the same seven smells.
    logic. Parsing a documented format with the platform's parser (`URL`, `Date`, JSON, a
    schema library) is not text matching, and neither is a codec reading back an id we wrote
    in our own format.
+
+   **Text is output, not data.** A value that code stores, returns, throws, compares or
+   passes between layers is a typed value: a literal union, an id, a number, a timestamp.
+   Never a sentence or a label meant for a person. Human text is made in one place, at the
+   display edge, from that typed value, in the reader's language.
+   - The backend returns or throws a typed code with typed details
+     (`{ code: "quoteExpired", expiredAt }`), with any developer message in English. The
+     frontend turns the code into translated text.
+   - Store the value, not how it reads: `0`, `"shipped"`, a timestamp. Not "None",
+     "Shipped" or "03/12/2026 2:05 PM".
+   - No fixed language or locale in code: no user-facing copy in logic, stored data or
+     backend responses. Numbers are formatted for the viewer, at display.
+   - **Dates and times are UTC until display.** The backend stores, compares and computes
+     in UTC (epoch ms, or ISO 8601 with `Z`), never in a local or hardcoded zone. Only the
+     display converts: to the person's preferred time zone from their settings, or their
+     device's local zone when none is set. Text the server sends (email, chat) uses the
+     recipient's preferred zone. When a rule depends on a person's day ("due today", a
+     daily digest), pass their time zone in explicitly; never assume one.
+   - A message an agent sends to a person is written by the agent from typed facts, or
+     comes from the translation layer. Not a fixed string in code.
+   - Text the server sends to a person (email, chat, push) is translated for that
+     recipient: pass their language to the translation call. The server never falls back
+     to one fixed language.
+   Developer-only text is fine as plain strings: logs, internal error messages, test names.
+
+   **URLs are built, not typed out.**
+   - A host or base URL lives in one place: config or env for our own deployments, the SDK
+     or the adapter for a provider. No literal host in feature code.
+   - A link to our own page or endpoint comes from one route builder per target
+     (`invoiceUrl(invoiceId)`). The UI, emails and agent messages all call it.
+   - Build with the platform: `new URL(path, base)` and `URLSearchParams`, or the SDK's
+     client. Never join hosts, paths and query strings with `+` or a template literal.
+   - Another service is called through its SDK or one adapter, never raw `fetch` or HTTP in
+     the middle of a use case.
+   - Never store or authorize by a URL or path. Store the typed target (kind and id) and
+     build the URL when it is needed.
 6. **One copy, one path.** Spot: a helper re-exported from a second module, a second copy of
    a small utility, the same constant in several files, a second sort order or search that
    must agree with the first, a table translating between two equivalent code sets, blocks
@@ -419,6 +458,11 @@ Reread your diff and delete:
 - every variant smell from "Variants", and every branch that matches no row in "Branching"
 - every hollow wrapper: a file, component or hook that only forwards or renames a call
 - every id or key built by joining strings or adding a prefix
+- every human-readable string that is stored, returned, thrown or compared outside the
+  display layer
+- every hardcoded language or locale, and every date stored or computed outside UTC
+- every URL, host or path typed out or joined by hand, and every raw HTTP call outside an
+  adapter
 - every function a reader can't follow top to bottom in one pass
 - every function past one screen (about 40 lines): check whether it does more than one
   thing, and split it only if it does
