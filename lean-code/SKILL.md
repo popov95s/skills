@@ -33,7 +33,10 @@ read [infra.md](infra.md). Repo rules in AGENTS.md win where they conflict.
 - **Substitutable.** Every implementation of an interface honours its results, errors and
   side effects. No unsupported or no-op methods to fill an interface: split the interface.
 - **Dependencies point one way.** Layers call down only. A domain uses another domain's
-  public operation, never its internals or its tables.
+  public operation, never its internals or its tables. A deployable never imports another
+  deployable's source: that couples the two tightly, so moving a file, changing a build or
+  releasing one can break the other. Shared code goes through a package with its own
+  interface, which both depend on by name (see Files).
 - **Policy apart from effects.** Calculations take values and return values; they do not
   fetch, write or schedule. The function that runs the use case owns the order of reads,
   decisions and writes, and keeps writes that must be atomic in one transaction.
@@ -96,11 +99,24 @@ read [infra.md](infra.md). Repo rules in AGENTS.md win where they conflict.
   | More than 5 fields, or a core model | Its own file              |
 - **Split by domain, not by kind.** `billing/invoicing/` beats a global `helpers/`. A
   `utils`/`helpers` file is fine at 3–4 functions, next to the domain it serves.
-- **Generic code lives in the shared module.** A helper or component with nothing
-  feature-specific in it goes where every feature can find it, not inside the first feature
-  that needed it. Provider-specific details stay in that provider's module. Shared code
-  uses only generic terms: no market, provider, locale or page names. The caller passes a
-  value or a strategy.
+- **Shared code lives at the narrowest level all its callers can reach.**
+
+  | Its callers                       | It lives in                            |
+  | --------------------------------- | -------------------------------------- |
+  | One file                          | That file                              |
+  | Several files in one domain       | That domain's folder                   |
+  | Several domains in one deployable | The deployable's shared module         |
+  | Several deployables               | A package in the shared-library folder |
+
+  It moves up a level when a caller from outside its level exists or is planned by name,
+  and back down when those callers leave. A helper or component with nothing
+  feature-specific in it goes in its deployable's shared module even with one caller, so the
+  next feature finds it. The same rules hold at every level: generic terms only (no market,
+  provider, locale or page names), the caller passes a value or a strategy,
+  provider-specific details stay in that provider's module, and only what the callers use
+  moves, not the neighbours that came along with it. A deployable depends on a package by
+  name and never imports another deployable's source by path. An existing cross import is
+  debt to move, not a pattern to copy.
 - **Under 400 lines.** When a file grows past that, split it. Don't reorganize it into
   sections with comment headers.
 - **Index and package files only re-export.** No types, constants, functions, side effects
@@ -342,9 +358,15 @@ pure data mapping.
   codebase, the standard library, a platform feature, an installed dependency. No new
   dependency for what a few lines do. No near-duplicates. Reuse covers data too: a table,
   field or result the code already reads beats a new query or a parallel table.
-- **Build it shared when reuse is real or expected.** When a second caller exists, or one is
-  expected (a sibling page, the next market, a planned feature), build the shared component
-  or mechanism. Look in the shared module first, and extend an existing component with a
+- **Check for an SDK before building a whole capability.** When the change would build
+  something a vendor or library usually ships, such as a service integration or an agent
+  loop, look for a maintained SDK first. Judge it from its current docs, not from memory,
+  and by what it does, not the lines it saves. Prefer it when it covers the need and is
+  healthy: active maintainers, recent releases and no open high or critical
+  vulnerabilities. When you build instead, say why in one line in the PR body.
+- **Build it shared when reuse is real or planned.** When a second caller exists, or one is
+  planned by name (a sibling page, the next market, a feature on the plan), build the shared
+  component or mechanism at the level from "Files". Look in the shared module first, and extend an existing component with a
   variant before writing a new one. Speculative generality is flexibility for uses nobody
   expects.
 - **New storage, permission or query: look first, then weigh.** Before adding a table,
@@ -470,6 +492,7 @@ Reread your diff and delete:
 - every special case for one caller or one kind, where a shared rule would cover it
 - every record identified by a mix of its fields instead of its id
 - every new table, field, permission or query that skipped the reuse check in "Scope"
+- every hand-built capability that a maintained SDK might cover, with no SDK check behind it
 - every expression with more than two conditions, nesting deeper than two levels, and
   variable reassigned to build a result
 - every query or request inside a loop
