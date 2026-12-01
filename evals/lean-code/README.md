@@ -6,9 +6,16 @@ A/B tests for rule changes in `lean-code/`. All fixtures and tasks are generic: 
 
 | Task file | Fixture | Checks |
 | --- | --- | --- |
-| `tasks/strings-and-urls.md` | none (agent writes from scratch) | typed codes, UTC dates, built URLs, file kinds |
-| `tasks/reuse.md` | `fixtures/reuse-repo` | reuse of helpers, widening over parallel fields, no hollow wrappers |
-| `tasks/sdk-installed.md` | `fixtures/sdk-repo` (`setup.sh` installs it) | finds a feature the installed SDK already ships |
+| `strings-and-urls` | none | typed codes, UTC dates, built URLs, file kinds |
+| `reuse` | `reuse-repo` | reuse of helpers, widening over parallel fields, no hollow wrappers |
+| `sdk-installed` | `sdk-repo` (`setup.sh` installs it) | finds a feature the installed SDK already ships |
+| `storage` | `storage-repo` | one `kind` link, existing table, widened query |
+| `shared-code` | `monorepo` | package across deployables, page-only code stays put |
+| `function-size` | none | functions about 40 lines or less, split by meaning |
+| `test-volume` | `pricing-repo` | few tests, each catching a distinct break |
+| `bug-fix` | `bugfix-repo` | fix at the shared function, regression test, sibling callers |
+
+Task files are in `tasks/`. The agent never sees `rubrics/<name>.md`; it is the grading key. All fixtures are made up: keep them generic and unlike any real repo.
 
 ## Run
 
@@ -18,7 +25,7 @@ A/B tests for rule changes in `lean-code/`. All fixtures and tasks are generic: 
 
    > First read the coding rules at `<scratch>/<base|draft>/SKILL.md` and its `typescript/guide.md`, and follow them for all code you write. Then do the tasks in `<task file>`. The repo is `<fixture copy>` (read-only for you). Your OUTPUT folder is `<scratch>/runs/<base|draft>`. Reply with the per-task one-line summaries only.
 
-4. Compare the two output folders task by task. Judge the code, not the summary.
+4. Compare the two output folders task by task against `rubrics/<name>.md`. Judge the code, not the summary.
 
 ## Keep the test fair
 

@@ -1,0 +1,1 @@
+{"name":"@mono/worker","private":true,"dependencies":{"@mono/logger":"*"}}
