@@ -354,10 +354,24 @@ pure data mapping.
 
 - **Read the whole flow first.** Trace every file the change touches before choosing a
   shape. A small change in the wrong place is a second bug.
-- **Reuse before writing.** Before writing code, check in order: something already in the
-  codebase, the standard library, a platform feature, an installed dependency. No new
-  dependency for what a few lines do. No near-duplicates. Reuse covers data too: a table,
-  field or result the code already reads beats a new query or a parallel table.
+- **Reuse before writing.** Before a new function, type, component, hook, constant, field,
+  query or file, search for one that does the same job.
+  1. Describe the new one in one sentence of generic words, with no feature or page names.
+  2. Search the shared module, the sibling files in the domain, and the same verb and noun in
+     other domains. Search by what it does, not by the name you would give it.
+  3. Search the dependencies already installed. A vendor SDK or library we already import is
+     the first place for any feature of its vendor (retries, pagination, streaming,
+     signature checks, token handling). Grep its installed typings and docs
+     (`node_modules/<pkg>/**/*.d.ts`, the package's site-packages folder, its README) for the
+     capability's verbs and nouns before you write it by hand.
+  4. Then check the standard library and the platform (an index, a validator, a builder).
+
+  Same sentence means same thing: call it, or widen it. A second query for another lookup
+  key becomes one query with a typed selector. A normalized or derived copy of a field
+  becomes normalizing on write. A near-miss is extended, not copied beside. New code goes in
+  the file where that domain's code already lives, not in a new file with a sibling name. A
+  value another file already derives is read from there. No new dependency for what a few
+  lines do. In the summary, state what you searched and found, or "none".
 - **Check for an SDK before building a whole capability.** When the change would build
   something a vendor or library usually ships, such as a service integration or an agent
   loop, look for a maintained SDK first. Judge it from its current docs, not from memory,
@@ -491,7 +505,7 @@ Reread your diff and delete:
 - every file in a folder whose domain it doesn't belong to
 - every special case for one caller or one kind, where a shared rule would cover it
 - every record identified by a mix of its fields instead of its id
-- every new table, field, permission or query that skipped the reuse check in "Scope"
+- every new function, type, component, field, permission, query or file with no search for an existing one behind it, and every capability built by hand that an installed dependency ships
 - every hand-built capability that a maintained SDK might cover, with no SDK check behind it
 - every expression with more than two conditions, nesting deeper than two levels, and
   variable reassigned to build a result

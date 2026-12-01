@@ -1,0 +1,1 @@
+{"name":"support-agent","private":true,"type":"module","dependencies":{"openai":"*","typescript":"*"}}
