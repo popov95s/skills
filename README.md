@@ -6,6 +6,8 @@ Personal skills for coding and interacting with agents.
 
 **[terse](terse/SKILL.md).** My preference for how agents talk to me. A routine reply gets 100 words. Put the result first and say what you couldn't verify. If there's a decision for me, put it last and tell me what you'd pick. I'll ask for the long version if I need it. 
 
+**[evals](evals/lean-code/README.md).** A/B tests for rule changes in `lean-code`. One subagent per side on the same task; compare what each reused, built by hand or added in parallel.
+
 ## Overview
 
 Agents continuously write paragraphs of comments
