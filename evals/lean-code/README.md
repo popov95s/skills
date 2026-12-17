@@ -14,6 +14,8 @@ A/B tests for rule changes in `lean-code/`. All fixtures and tasks are generic: 
 | `function-size` | none | functions about 40 lines or less, split by meaning |
 | `test-volume` | `pricing-repo` | few tests, each catching a distinct break |
 | `bug-fix` | `bugfix-repo` | fix at the shared function, regression test, sibling callers |
+| `objects` | `returns-repo` | per-kind objects over `xOf` helpers and lookup callbacks |
+| `cleanup` | `kennel-repo` | finishes a smell-removal PR, acts on every review finding, lists what is left |
 
 Task files are in `tasks/`. The agent never sees `rubrics/<name>.md`; it is the grading key. All fixtures are made up: keep them generic and unlike any real repo.
 
