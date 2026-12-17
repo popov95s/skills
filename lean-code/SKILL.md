@@ -38,14 +38,23 @@ read [infra.md](infra.md). Repo rules in AGENTS.md win where they conflict.
   releasing one can break the other. Shared code goes through a package with its own
   interface, which both depend on by name (see Files).
 - **Presentation only presents.** The UI and the delivery layers (email, push, chat) show
-  the values they are given. Business rules and money are decided once in the backend and
-  arrive as typed values; the UI does no pricing, no rule checks and no heavy grouping,
-  sorting or summing (the query returns it ready and paged). A fact that changes with the
-  clock (`isOverdue`) is never stored or sent as a flag: send the timestamp (`dueAt`) and
-  compare it with now at display, UTC against UTC. A user action is gated with the
-  project's permission component while the backend enforces the same rule; the API sends no
-  `canCancel`-style flags. The UI may branch on a status or kind it is given, but it never
-  computes prices, permissions or rules.
+  what they are given. Place each piece of work by what it is:
+
+  | The work | Runs in |
+  | --- | --- |
+  | A rule, price, permission or state change | The backend, once. The UI gets the result as a typed value |
+  | A total or list that needs rows the screen doesn't hold (a sum over every row) | The backend query returns it ready |
+  | Light shaping of rows the UI already holds: sorting a short list, merging repeats, formatting | The UI |
+
+  Test: does the answer need data beyond what the screen already has? Then the backend
+  query returns it. Does it only reshape rows that are loaded? Then the UI does it. A gap
+  at a page edge (a merged "×2" that grows when older rows load) is flagged in one line,
+  never fixed with a new table or a backfill; see Scope.
+  A fact that changes with the clock (`isOverdue`) is never stored or sent as a
+  flag: send the timestamp (`dueAt`) and compare it with now at display, UTC against UTC. A
+  user action is gated with the project's permission component while the backend enforces
+  the same rule; the API sends no `canCancel`-style flags. The UI may branch on a status or
+  kind it is given, but it never computes prices, permissions or rules.
 - **Policy apart from effects.** Calculations take values and return values; they do not
   fetch, write or schedule. The function that runs the use case owns the order of reads,
   decisions and writes, and keeps writes that must be atomic in one transaction.

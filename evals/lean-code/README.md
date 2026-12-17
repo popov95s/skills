@@ -16,6 +16,7 @@ A/B tests for rule changes in `lean-code/`. All fixtures and tasks are generic: 
 | `bug-fix` | `bugfix-repo` | fix at the shared function, regression test, sibling callers |
 | `layers` | `layers-repo` | typed codes in storage, delivery layer translates, UI only presents, UTC compare |
 | `formatter` | `formatter-repo` | finds and widens an existing formatter instead of making a new one |
+| `scope` | `feed-repo` | rules and whole-dataset work in the backend; light display work in the UI; no migration for a display detail |
 | `guards` | `guards-repo` | no asserts, no re-checks, platform formatting, nothing case first |
 | `objects` | `returns-repo` | per-kind objects over `xOf` helpers and lookup callbacks |
 | `cleanup` | `kennel-repo` | finishes a smell-removal PR, acts on every review finding, lists what is left |
