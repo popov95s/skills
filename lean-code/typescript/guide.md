@@ -221,7 +221,7 @@ Editing a component or hook: read [react.md](react.md).
 ## Files
 
 - `index.ts` / `index.js` holds only `export ... from "./x"` lines.
-- `loadSnapshot.ts` exports `loadSnapshot`. `Results.tsx` exports `Results`.
+- `loadStock.ts` exports `loadStock`. `Results.tsx` exports `Results`.
 - Import from the folder's index, one line per module:
 
   ```ts
@@ -241,7 +241,7 @@ Editing a component or hook: read [react.md](react.md).
 ## Docstrings
 
 ```ts
-/** Latest permission snapshot for an org. */
+/** Current stock levels for a warehouse. */
 ```
 
 No `@param` or `@returns`.

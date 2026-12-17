@@ -143,8 +143,8 @@ Replace an impure or nested one with a named function with early returns.
 
 ## Files
 
-- One module per responsibility, named after what it exports: `load_snapshot.py` exports
-  `load_snapshot`.
+- One module per responsibility, named after what it exports: `load_stock.py` exports
+  `load_stock`.
 - `__init__.py` holds only `from .x import y` lines, and `__all__` if the project uses it.
 - Import from the package, one line per package:
 
@@ -165,7 +165,7 @@ Replace an impure or nested one with a named function with early returns.
 ## Docstrings
 
 ```python
-"""Latest permission snapshot for an org."""
+"""Current stock levels for a warehouse."""
 ```
 
 No `Args:`, `Returns:` or `Raises:` sections.

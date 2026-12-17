@@ -218,7 +218,7 @@ shapes) drifts into the same eight smells.
    distance or fuzzy match. This holds for our values and for anyone else's: user input, a
    provider's free text, a model's prose. Text matching breaks silently when wording,
    spelling, language or format shifts, and no test catches the next variant. Decide from a
-   typed field: our own field, a code the source publishes (NUTS, CPV, ISO country, an enum
+   typed field: our own field, a code the source publishes (ISO country, IATA airport, an enum
    in its schema), or a structured field the provider documents. If the source states a fact
    only in free text, we don't have that fact: say so and ask, or have a model extract it
    into a typed field at the boundary, backed by an eval. Don't approximate it with string
@@ -497,10 +497,10 @@ pure data mapping.
 - States **what it is**, nothing else. No parameter or return sections: the types say it.
 - **No intermediate decisions.** Don't record what you considered, rejected or traded off.
   That's PR-body material.
-- Bad: "Loads the snapshot. We tried caching per org but a fresh read is safer since
-  permissions change mid-session."
-- Good: "Latest permission snapshot for an org."
-- Better: nothing, if the function is called `loadOrgPermissionSnapshot`.
+- Bad: "Loads the stock levels. We tried caching per warehouse but a fresh read is safer
+  since orders change them all day."
+- Good: "Current stock levels for a warehouse."
+- Better: nothing, if the function is called `loadWarehouseStock`.
 
 ## Checks
 
