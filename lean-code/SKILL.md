@@ -37,6 +37,15 @@ read [infra.md](infra.md). Repo rules in AGENTS.md win where they conflict.
   deployable's source: that couples the two tightly, so moving a file, changing a build or
   releasing one can break the other. Shared code goes through a package with its own
   interface, which both depend on by name (see Files).
+- **Presentation only presents.** The UI and the delivery layers (email, push, chat) show
+  the values they are given. Business rules and money are decided once in the backend and
+  arrive as typed values; the UI does no pricing, no rule checks and no heavy grouping,
+  sorting or summing (the query returns it ready and paged). A fact that changes with the
+  clock (`isOverdue`) is never stored or sent as a flag: send the timestamp (`dueAt`) and
+  compare it with now at display, UTC against UTC. A user action is gated with the
+  project's permission component while the backend enforces the same rule; the API sends no
+  `canCancel`-style flags. The UI may branch on a status or kind it is given, but it never
+  computes prices, permissions or rules.
 - **Policy apart from effects.** Calculations take values and return values; they do not
   fetch, write or schedule. The function that runs the use case owns the order of reads,
   decisions and writes, and keeps writes that must be atomic in one transaction.
@@ -137,7 +146,8 @@ read [infra.md](infra.md). Repo rules in AGENTS.md win where they conflict.
   `selected`, `archived`) is data, not a mode, and is fine.
 - **Early returns over ternaries.** A function that picks what to return (a result variant,
   a value or `null`, a fallback) does it with guard clauses that each return. Don't write a
-  ternary in its place, even for two plain values.
+  ternary in its place, even for two plain values. The empty or nothing-to-show case is the
+  first guard, not a final `return null` after the real branches.
 - **One pass per list.** Several conditions on one list become one named predicate in a
   single `filter`, not a chain of `filter` calls. Conditions in a chain count as one expression.
 - **Readable in one pass.** A reader follows a function top to bottom without going back.
@@ -161,6 +171,12 @@ read [infra.md](infra.md). Repo rules in AGENTS.md win where they conflict.
   as a loose constant next to one caller.
 - **Never add lint or type suppressions, or casts.** Restructure the code. If it's a real
   false positive, ask first.
+- **No asserts in production code.** No `assert`, no assertion functions or `assertX(...)`
+  guards, no `invariant` or `precondition`, whether new or already in the repo. Assertions
+  belong in tests. Input that can really be bad gets a guard that returns or throws a typed
+  error. What the types, a validator, authorization or the caller already guarantee is not
+  checked again: read that layer first. Compile-time exhaustiveness helpers (`assertNever`,
+  `assert_never`) are type checks and stay.
 - **No error handling for cases that can't happen.** If the types or an earlier guard rule
   a case out, don't check it again. Exhaustiveness checks are not error handling: keep
   them.
@@ -234,10 +250,13 @@ shapes) drifts into the same eight smells.
      (`{ code: "quoteExpired", expiredAt }`), with any developer message in English. The
      frontend turns the code into translated text.
    - Store the value, not how it reads: `0`, `"shipped"`, a timestamp. Not "None",
-     "Shipped" or "03/12/2026 2:05 PM".
+     "Shipped" or "03/12/2026 2:05 PM". A record that describes an event (a notification,
+     an activity row, an audit entry) holds `{ kind, ids, values }`, never the sentence;
+     every reader turns it into text.
    - No fixed language or locale in code: no user-facing copy in logic, stored data or
      backend responses. Numbers are formatted for the viewer, at display.
-   - **Dates and times are UTC until display.** The backend stores, compares and computes
+   - **Dates and times are UTC until display.** Compare instants as UTC against UTC (epoch
+     ms to epoch ms), never a local date against a UTC one. The backend stores, compares and computes
      in UTC (epoch ms, or ISO 8601 with `Z`), never in a local or hardcoded zone. Only the
      display converts: to the person's preferred time zone from their settings, or their
      device's local zone when none is set. Text the server sends (email, chat) uses the
@@ -245,9 +264,14 @@ shapes) drifts into the same eight smells.
      daily digest), pass their time zone in explicitly; never assume one.
    - A message an agent sends to a person is written by the agent from typed facts, or
      comes from the translation layer. Not a fixed string in code.
-   - Text the server sends to a person (email, chat, push) is translated for that
-     recipient: pass their language to the translation call. The server never falls back
-     to one fixed language.
+   - Email, push and chat text is presentation too. Domain code emits a typed code and
+     facts. A delivery layer (the email renderer, the push formatter) turns them into text
+     in the recipient's language and zone at send time. Domain code never builds a
+     sentence, and the delivery layer never falls back to one fixed language.
+   - Dates, relative days, numbers, lists and plurals are formatted through one shared
+     formatter module of the project (made if none exists), built on `Intl` or the
+     translation library and passed in where it is used, so a test can fake it. Feature code
+     doesn't call `Intl` itself, join pieces, or spell out "today" and "tomorrow".
    Developer-only text is fine as plain strings: logs, internal error messages, test names.
 
    **URLs are built, not typed out.**
@@ -522,6 +546,10 @@ Reread your diff and delete:
 - every variant smell from "Variants", and every branch that matches no row in "Branching"
 - every hollow wrapper: a file, component or hook that only forwards or renames a call
 - every id or key built by joining strings or adding a prefix
+- every assert or assertion function in production code, and every check an outer layer
+  already makes
+- every rule, price, permission check or flag computed in a component or template, and every
+  event record that stores a sentence
 - every human-readable string that is stored, returned, thrown or compared outside the
   display layer
 - every hardcoded language or locale, and every date stored or computed outside UTC

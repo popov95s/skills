@@ -14,6 +14,9 @@ A/B tests for rule changes in `lean-code/`. All fixtures and tasks are generic: 
 | `function-size` | none | functions about 40 lines or less, split by meaning |
 | `test-volume` | `pricing-repo` | few tests, each catching a distinct break |
 | `bug-fix` | `bugfix-repo` | fix at the shared function, regression test, sibling callers |
+| `layers` | `layers-repo` | typed codes in storage, delivery layer translates, UI only presents, UTC compare |
+| `formatter` | `formatter-repo` | finds and widens an existing formatter instead of making a new one |
+| `guards` | `guards-repo` | no asserts, no re-checks, platform formatting, nothing case first |
 | `objects` | `returns-repo` | per-kind objects over `xOf` helpers and lookup callbacks |
 | `cleanup` | `kennel-repo` | finishes a smell-removal PR, acts on every review finding, lists what is left |
 
