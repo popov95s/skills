@@ -69,6 +69,8 @@ shape, writes the new one, and has a round-trip test.
 - `Protocol` over abstract base classes. No inheritance tree for kinds: use variants and
   strategies.
 - No class that only forwards to another, and no `Manager` or `Helper` grab-bag.
+- No `is_tracked_of(parcel)` or `slots_of(parcel)` helpers, and no callbacks passed down to look a
+  fact up. The kind's dataclass or class has the field or method; read `parcel.is_tracked`.
 - Files, connections and locks are opened with `with`, never closed by hand.
 - No blocking calls inside `async def`.
 - Strategies are built in their picker, not at module level.

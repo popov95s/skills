@@ -173,7 +173,7 @@ read [infra.md](infra.md). Repo rules in AGENTS.md win where they conflict.
 ## Variants: decide once, never ask again
 
 Code that handles several kinds of a thing (payment methods, export formats, user roles,
-shapes) drifts into the same seven smells.
+shapes) drifts into the same eight smells.
 
 1. **One decision, then strategies.** Spot: a kind compared to a literal, a file-extension
    check, "which optional field is set" used as the kind, or an early return that picks a
@@ -269,9 +269,25 @@ shapes) drifts into the same seven smells.
    mechanism that takes the value; the repeated step applied once at the shared entry.
 7. **No API kept alive by tests.** Spot: an export, option or parameter that only a test
    calls. Fix: delete it, or add it with its first real caller.
+8. **Ask the object, don't look it up.** Spot: free functions that read one fact or
+   behaviour off a thing, such as `priorityOf(ticket)`, `isTrackedOf(parcel)` or
+   `valueOf(field)`, especially several for the same thing; a `(thing) => X` callback passed
+   down through layers so lower code can look something up. Fix: the thing carries it. A
+   fact fixed when the thing is made is a field, set there once. A fact that changes, or
+   behaviour that differs per kind, is a method on that kind's object or class, behind one
+   interface. **One switch per kind, and it is the picker.** It builds one object that
+   holds all of that kind's facts and behaviour; after that, code reads `parcel.isTracked`,
+   never `isTrackedOf(parcel)`. A second switch over the same kind, or over a value derived
+   from it (a sub-kind, a result kind), is this smell: move that case onto the object.
+   When shared code needs each kind to take part in a decision, give the kind a method
+   that takes the shared part as an interface (`parcel.claimSlot(window)`), not a field or
+   shape the shared code checks. State the decision keeps, such as a counter or a cache,
+   lives in its own small class. Stored and sent data stays plain: build the object from
+   it once, where it is read. A class fits a kind that holds state or many methods; a
+   factory returning an object fits the rest.
 
-Apply these to every line you write. Smells that were already there are flagged, not fixed
-(see Scope).
+Apply these to every line you write. Smells that were already there are flagged, not fixed,
+unless removing them is the task (see Scope).
 
 ## Branching
 
@@ -420,6 +436,17 @@ pure data mapping.
   Example: "Added `xlsx` as a case in `exportDocument.ts`. Suggest: turn this `switch` into
   exporter strategies (3 new files plus an `exporterFor` picker), so the next format is one
   file."
+- **The existing shape covers code you edit, not code you add.** A new helper, flag or lookup
+  that breaks a rule is your smell, even next to ten old ones like it.
+- **When the task is to remove a smell, every case of it in the task's area is in scope.**
+  "It was already there" is no reason to leave one. Search for all of them before you start,
+  search again when you finish, and fix what is left.
+- **A review finding is fixed or brought to me, never skipped on your own judgement.** "It
+  only moves code around" is no reason to skip one: putting behaviour on its owner is the
+  point. If you think a finding is wrong, keep it open and give me the finding, its file and
+  line, and your reason. I decide.
+- **List what you left, one by one.** Each rule break or finding still open gets its file,
+  line, name and reason in the report. Never "left a few checks" or "some helpers remain".
 - **Don't move, re-indent or rename code just to tidy it.** Moving code so a new caller can
   reuse it is part of the change, not churn: extract the piece into its own file, move it as it
   is, and update every importer to the new path. Leave no re-export behind, except in an
@@ -488,6 +515,7 @@ Reread your diff and delete:
 - every comment that restates the code
 - every docstring longer than one line, and every clause explaining a decision
 - every boolean parameter, ternary, suppression and cast you added
+- every `xOf(thing)` helper you added: move it onto the object
 - every line that isn't part of the task: moves or renames made only to tidy, unrelated files
 - any file that became a grab-bag (split it) or shrank to a fragment (merge it back)
 - any logic that crept into an index or package file

@@ -2,7 +2,8 @@
 
 Use this when reviewing a diff or acting on a review or analyzer finding. A smell is a
 question, not a verdict: name the affected responsibility, its callers and the concrete cost
-before changing anything. In existing code, flag it and suggest the fix (see Scope in
+before changing anything. In existing code, flag it and suggest the fix, unless removing it is
+the task. A review finding you disagree with goes to me, never silently skipped (see Scope in
 [SKILL.md](SKILL.md)). Names follow the [Refactoring.Guru catalogue](https://refactoring.guru/refactoring/smells).
 
 ## Smells and when they are not a problem
@@ -22,6 +23,7 @@ before changing anything. In existing code, flag it and suggest the fix (see Sco
 | Shotgun surgery | One rule change touches the same decision in several features | Give the decision one owner | Adding a strategy, its picker case and its test |
 | Duplicate code | Two callers encode the same discount rule | One owner from the second copy | The copies only look alike and follow different rules |
 | Lazy module or hollow wrapper | A new module only renames an existing call | Inline it | It owns a real rule or interaction, however small |
+| Property-of helpers | `statusOf(booking)`, `labelOf(booking)` and `canCancelOf(booking)` in three files, or a `(booking) => Seat` callback passed through four layers | One object or class per kind with these as fields or methods, built once by the picker | It is the single picker per kind, or the only private helper on a plain record that has no object, used in the one file that declares it. A second helper, a second file or an existing object ends this exception |
 | Data class | Callers rebuild the same rule from a passive record | Put the rule with its owner | Plain immutable records with no rule to share |
 | Dead code | A variant or export has no caller left | Delete it | Something reaches it by registration, generated code, a framework entry point or an outside consumer |
 | Speculative generality | A plugin system exists for imagined uses | Delete it | A strategy for two or more real kinds, a shared piece whose next use is expected, or an interface that lets tests inject fakes |

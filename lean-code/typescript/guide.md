@@ -147,12 +147,60 @@ const notifierFor = (destination: Destination): Notifier => {
 };
 ```
 
+Not fine: helpers that look up facts about a thing, a lookup passed down as a callback, or
+shared code that checks a kind or a shape.
+
+```ts
+const isTrackedOf = (parcel: Parcel) => { /* a switch on parcel.kind */ };
+const slotsOf = (parcel: Parcel) => { /* the same switch again, in another file */ };
+planRoute({ slotsOf: (parcel: Parcel) => parcel.slots });
+if (parcel.kind !== "letter" && usedSlots + slotsOf(parcel) > van.slots) { /* ... */ }
+```
+
+The kind's object carries its facts and behaviour, built once by its picker. When shared
+code needs each kind to take part in a decision, the kind gets a method that takes the shared
+part. State the decision keeps lives in its own small class:
+
+```ts
+interface ParcelHandling {
+  readonly isTracked: boolean
+  claimSlot(window: DeliveryWindow): boolean
+  dispatch(): Promise<void>
+}
+
+class DeliveryWindow {
+  private usedSlots = 0
+  constructor(private readonly sizeSlots: number) {}
+
+  take(slots: number): boolean {
+    if (this.usedSlots + slots > this.sizeSlots) return false
+    this.usedSlots += slots
+    return true
+  }
+}
+
+const palletHandling = (courier: Pick<CourierApi, "book">, pallet: Pallet): ParcelHandling => ({
+  isTracked: true,
+  claimSlot: (window) => window.take(pallet.slots),
+  dispatch: () => courier.book(pallet.id),
+})
+
+const letterHandling = (post: Pick<PostApi, "drop">, letter: Letter): ParcelHandling => ({
+  isTracked: false,
+  claimSlot: () => true,
+  dispatch: () => post.drop(letter.id),
+})
+
+const window = new DeliveryWindow(van.slots)
+const loaded = parcels.filter((parcel) => parcel.claimSlot(window))
+```
+
 ## Early returns and one pass
 
 Pick a return value with guard clauses, not a ternary:
 
 ```ts
-const trackingNumberOf = (shipment: Shipment) => {
+const visibleTrackingNumber = (shipment: Shipment) => {
   if (shipment.status !== "shipped") return null;
   return shipment.trackingNumber;
 };
